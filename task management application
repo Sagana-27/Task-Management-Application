@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Management App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Task Management</h1>
+    <p>Manage your daily tasks easily!</p>
+
+    <div class="input-area">
+        <input type="text" id="taskInput" placeholder="Enter your task">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <h2>My Tasks</h2>
+    <ul id="taskList"></ul>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #e8f5e9;
+    padding: 30px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px #aaa;
+}
+
+h1 {
+    color: #198754;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+p {
+    text-align: center;
+    margin-bottom: 25px;
+    color: gray;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #126b42;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+li {
+    list-style: none;
+    background: #f1f8f3;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    gap: 10px;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.delete {
+    background: #dc3545;
+}
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+
+        let span = document.createElement("span");
+        span.textContent = task.name;
+
+        if (task.completed) {
+            span.classList.add("completed");
+        }
+
+        span.onclick = () => toggleTask(index);
+
+        let edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.onclick = () => editTask(index);
+
+        let del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "delete";
+        del.onclick = () => deleteTask(index);
+
+        li.append(span, edit, del);
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let value = input.value.trim();
+
+    if (value === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        name: value,
+        completed: false
+    });
+
+    saveTasks();
+    input.value = "";
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+}
+
+function editTask(index) {
+    let updated = prompt("Edit your task:", tasks[index].name);
+
+    if (updated && updated.trim() !== "") {
+        tasks[index].name = updated.trim();
+        saveTasks();
+    }
+}
+
+function deleteTask(index) {
+    if (confirm("Delete this task?")) {
+        tasks.splice(index, 1);
+        saveTasks();
+    }
+}
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+
+displayTasks();
